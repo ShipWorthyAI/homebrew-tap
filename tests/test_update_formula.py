@@ -131,6 +131,47 @@ class UpdateFormulaTest(unittest.TestCase):
         self.assertIn('sha256 "' + "e" * 64 + '"', updated)
         checksum.assert_called_once()
 
+    def test_updates_anchor_formula_from_release_asset(self) -> None:
+        original_cwd = os.getcwd()
+        anchor_formula = (ROOT / "Formula" / "anchor.rb").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            formula_dir = root / "Formula"
+            formula_dir.mkdir()
+            formula_path = formula_dir / "anchor.rb"
+            formula_path.write_text(anchor_formula)
+
+            os.chdir(root)
+            try:
+                with mock.patch.object(update_formula, "sha256", return_value="1" * 64) as checksum:
+                    update_formula.main(
+                        [
+                            "--formula",
+                            "anchor",
+                            "--tag",
+                            "v0.2.0",
+                            "--repository",
+                            "ShipWorthyAI/anchor",
+                            "--macos-artifact",
+                            "anchor-darwin-arm64.tar.gz",
+                        ],
+                    )
+                updated = formula_path.read_text()
+            finally:
+                os.chdir(original_cwd)
+
+        self.assertIn('homepage "https://github.com/ShipWorthyAI/anchor"', updated)
+        self.assertIn('version "0.2.0"', updated)
+        self.assertIn(
+            '  url "https://github.com/ShipWorthyAI/anchor/releases/download/v0.2.0/anchor-darwin-arm64.tar.gz"',
+            updated,
+        )
+        self.assertIn('  sha256 "' + "1" * 64 + '"', updated)
+        self.assertNotIn("0" * 64, updated)
+        checksum.assert_called_once_with(
+            "https://github.com/ShipWorthyAI/anchor/releases/download/v0.2.0/anchor-darwin-arm64.tar.gz"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
