@@ -39,6 +39,6 @@ to update `Formula/anchor.rb` for Apple Silicon macOS binaries.
 tap. The workflow updates `Formula/brewlock.rb` from the release assets and
 commits the formula change here.
 
-`insomniac` releases publish a macOS arm64 binary as a public
-`ShipWorthyAI/homebrew-tap` release asset, then dispatch the same updater for
-`Formula/insomniac.rb`.
+`insomniac` releases dispatch `.github/workflows/update-formula.yml` in this
+tap from `ShipWorthyAI/insomniac` to update `Formula/insomniac.rb` for Apple
+Silicon macOS binaries.

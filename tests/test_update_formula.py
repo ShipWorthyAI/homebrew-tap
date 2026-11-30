@@ -131,6 +131,47 @@ class UpdateFormulaTest(unittest.TestCase):
         self.assertIn('sha256 "' + "e" * 64 + '"', updated)
         checksum.assert_called_once()
 
+    def test_updates_insomniac_formula_from_public_source_repo(self) -> None:
+        original_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            formula_dir = root / "Formula"
+            formula_dir.mkdir()
+            formula_path = formula_dir / "insomniac.rb"
+            formula_path.write_text(INSOMNIAC_FORMULA)
+
+            os.chdir(root)
+            try:
+                with mock.patch.object(update_formula, "sha256", return_value="f" * 64) as checksum:
+                    update_formula.main(
+                        [
+                            "--formula",
+                            "insomniac",
+                            "--tag",
+                            "v0.1.0",
+                            "--version",
+                            "0.1.0",
+                            "--repository",
+                            "ShipWorthyAI/insomniac",
+                            "--macos-artifact",
+                            "insomniac-darwin-arm64.tar.gz",
+                        ],
+                    )
+                updated = formula_path.read_text()
+            finally:
+                os.chdir(original_cwd)
+
+        self.assertIn('homepage "https://github.com/ShipWorthyAI/insomniac"', updated)
+        self.assertIn('version "0.1.0"', updated)
+        self.assertIn(
+            '  url "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.1.0/insomniac-darwin-arm64.tar.gz"',
+            updated,
+        )
+        self.assertIn('  sha256 "' + "f" * 64 + '"', updated)
+        checksum.assert_called_once_with(
+            "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.1.0/insomniac-darwin-arm64.tar.gz"
+        )
+
     def test_updates_anchor_formula_from_release_asset(self) -> None:
         original_cwd = os.getcwd()
         anchor_formula = (ROOT / "Formula" / "anchor.rb").read_text()
