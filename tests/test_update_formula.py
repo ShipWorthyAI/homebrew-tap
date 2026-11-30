@@ -90,7 +90,7 @@ class UpdateFormulaTest(unittest.TestCase):
             finally:
                 os.chdir(original_cwd)
 
-        self.assertIn('version "0.5.0"', updated)
+        self.assertNotIn("  version ", updated)
         self.assertIn("releases/download/v0.5.0/brewlock-darwin-arm64.tar.gz", updated)
         self.assertIn("releases/download/v0.5.0/brewlock-linux-x64.tar.gz", updated)
         self.assertIn('sha256 "' + "c" * 64 + '"', updated)
@@ -162,7 +162,7 @@ class UpdateFormulaTest(unittest.TestCase):
                 os.chdir(original_cwd)
 
         self.assertIn('homepage "https://github.com/ShipWorthyAI/insomniac"', updated)
-        self.assertIn('version "0.1.0"', updated)
+        self.assertNotIn("  version ", updated)
         self.assertIn(
             '  url "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.1.0/insomniac-darwin-arm64.tar.gz"',
             updated,
@@ -202,7 +202,7 @@ class UpdateFormulaTest(unittest.TestCase):
                 os.chdir(original_cwd)
 
         self.assertIn('homepage "https://github.com/ShipWorthyAI/anchor"', updated)
-        self.assertIn('version "0.2.0"', updated)
+        self.assertNotIn("  version ", updated)
         self.assertIn(
             '  url "https://github.com/ShipWorthyAI/anchor/releases/download/v0.2.0/anchor-darwin-arm64.tar.gz"',
             updated,

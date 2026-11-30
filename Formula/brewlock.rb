@@ -5,7 +5,6 @@ class Brewlock < Formula
   desc "Version-locking wrapper for Homebrew"
   homepage "https://github.com/ShipWorthyAI/brewlock"
   url "https://github.com/ShipWorthyAI/brewlock/releases/download/v0.5.1/brewlock-darwin-arm64.tar.gz"
-  version "0.5.1"
   sha256 "7796d9f9760c824f2f49963c34dc13f97120793e81001eace5f6d4bbc8a8bd26"
   license "MIT"
 

@@ -142,6 +142,31 @@ def update_stanza(text: str, stanza: str, asset: ReleaseAsset) -> str:
     return text[: match.start("body")] + body + text[match.end("body") :]
 
 
+def sync_version(text: str, update: FormulaUpdate) -> str:
+    needs_explicit_version = update.tag not in {update.version, f"v{update.version}"}
+    version_line_pattern = r'^  version\s+"[^"]+"\n'
+    has_version = bool(re.search(version_line_pattern, text, flags=re.MULTILINE))
+
+    if needs_explicit_version:
+        if has_version:
+            return replace_once(
+                text,
+                r'(?P<prefix>^\s*version\s+")[^"]+(?P<suffix>")',
+                rf"\g<prefix>{update.version}\g<suffix>",
+                "version",
+            )
+        return replace_once(
+            text,
+            r'(?P<url_line>^  url\s+"[^"]+"\n)',
+            rf'\g<url_line>  version "{update.version}"\n',
+            "top-level url",
+        )
+
+    if has_version:
+        return replace_once(text, version_line_pattern, "", "version")
+    return text
+
+
 def update_formula(text: str, update: FormulaUpdate) -> str:
     macos_url = update.asset_url(update.macos_artifact)
     macos = ReleaseAsset(macos_url, sha256(macos_url))
@@ -151,13 +176,8 @@ def update_formula(text: str, update: FormulaUpdate) -> str:
         rf"\g<prefix>https://github.com/{update.repository}\g<suffix>",
         "homepage",
     )
-    text = replace_once(
-        text,
-        r'(?P<prefix>^\s*version\s+")[^"]+(?P<suffix>")',
-        rf"\g<prefix>{update.version}\g<suffix>",
-        "version",
-    )
     text = update_top_level_asset(text, macos)
+    text = sync_version(text, update)
     print(f"macOS: {macos.sha256}  {macos.url}")
     if update.linux_artifact is not None:
         linux_url = update.asset_url(update.linux_artifact)
