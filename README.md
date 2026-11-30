@@ -13,6 +13,7 @@ mise bootstrap packages use -g brew:shipworthyai/tap/anchor
 mise bootstrap packages use -g brew-cask:shipworthyai/tap/anchor
 mise bootstrap packages use -g brew:shipworthyai/tap/brewlock
 mise bootstrap packages use -g brew:shipworthyai/tap/insomniac
+mise bootstrap packages use -g brew-cask:shipworthyai/tap/insomniac
 ```
 
 ### Homebrew
@@ -22,7 +23,8 @@ brew tap shipworthyai/tap
 brew install --formula shipworthyai/tap/anchor
 brew install --cask shipworthyai/tap/anchor
 brew install brewlock
-brew install insomniac
+brew install --formula shipworthyai/tap/insomniac
+brew install --cask shipworthyai/tap/insomniac
 ```
 
 You can also install directly:
@@ -31,7 +33,8 @@ You can also install directly:
 brew install --formula shipworthyai/tap/anchor
 brew install --cask shipworthyai/tap/anchor
 brew install shipworthyai/tap/brewlock
-brew install shipworthyai/tap/insomniac
+brew install --formula shipworthyai/tap/insomniac
+brew install --cask shipworthyai/tap/insomniac
 ```
 
 ## Migration From The Old Tap
@@ -56,6 +59,7 @@ brew reinstall brewlock
 tap. The workflow updates `Formula/brewlock.rb` from the release assets and
 commits the formula change here.
 
-`insomniac` releases dispatch `.github/workflows/update-formula.yml` in this
-tap from `ShipWorthyAI/insomniac` to update `Formula/insomniac.rb` for Apple
-Silicon macOS binaries.
+`insomniac` releases dispatch `.github/workflows/update-formula.yml` and
+`.github/workflows/update-cask.yml` in this tap from `ShipWorthyAI/insomniac`
+to update `Formula/insomniac.rb` (Apple Silicon CLI binary) and
+`Casks/insomniac.rb` (signed macOS Menubar App `.dmg`).

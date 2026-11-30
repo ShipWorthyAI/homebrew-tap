@@ -99,6 +99,48 @@ class UpdateCaskTest(unittest.TestCase):
             "https://github.com/ShipWorthyAI/anchor/releases/download/desktop-v1.2.3/Anchor-1.2.3-darwin-arm64.dmg"
         )
 
+    def test_updates_insomniac_cask_from_release_asset(self) -> None:
+        original_cwd = os.getcwd()
+        insomniac_cask = (ROOT / "Casks" / "insomniac.rb").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            cask_dir = root / "Casks"
+            cask_dir.mkdir()
+            cask_path = cask_dir / "insomniac.rb"
+            cask_path.write_text(insomniac_cask)
+
+            os.chdir(root)
+            try:
+                with mock.patch.object(update_cask, "sha256", return_value="c" * 64) as checksum:
+                    update_cask.main(
+                        [
+                            "--cask",
+                            "insomniac",
+                            "--tag",
+                            "v0.2.0",
+                            "--version",
+                            "0.2.0",
+                            "--repository",
+                            "ShipWorthyAI/insomniac",
+                            "--artifact",
+                            "Insomniac-0.2.0-darwin-arm64.dmg",
+                        ],
+                    )
+                updated = cask_path.read_text()
+            finally:
+                os.chdir(original_cwd)
+
+        self.assertIn('version "0.2.0"', updated)
+        self.assertIn('sha256 "' + "c" * 64 + '"', updated)
+        self.assertIn(
+            'url "https://github.com/ShipWorthyAI/insomniac/releases/download/v#{version}/Insomniac-#{version}-darwin-arm64.dmg"',
+            updated,
+        )
+        self.assertIn('homepage "https://github.com/ShipWorthyAI/insomniac"', updated)
+        checksum.assert_called_once_with(
+            "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.2.0/Insomniac-0.2.0-darwin-arm64.dmg"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
