@@ -1,0 +1,93 @@
+name: Update Cask
+run-name: Update cask ${{ inputs.cask }} for ${{ inputs.tag }}${{ inputs.request_id && format(' ({0})', inputs.request_id) || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      cask:
+        description: Cask token name
+        required: true
+        type: string
+      tag:
+        description: Release tag to update cask for
+        required: true
+        type: string
+      version:
+        description: Cask version override, used when the download tag is not v<version>
+        required: false
+        type: string
+      repository:
+        description: Source repository, for example ShipWorthyAI/anchor
+        required: true
+        type: string
+      artifact:
+        description: macOS release artifact name
+        required: true
+        type: string
+      request_id:
+        description: Caller-generated ID used to identify this workflow run
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  update-cask:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Update cask
+        env:
+          ARTIFACT: ${{ inputs.artifact }}
+          CASK: ${{ inputs.cask }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ inputs.repository }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          args=(
+            --cask "$CASK"
+            --tag "$TAG"
+            --repository "$REPOSITORY"
+            --artifact "$ARTIFACT"
+          )
+
+          if [[ -n "$VERSION" ]]; then
+            args+=(--version "$VERSION")
+          fi
+
+          python3 .github/scripts/update_cask.py "${args[@]}"
+
+      - name: Commit and push
+        env:
+          CASK: ${{ inputs.cask }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          git add "Casks/${CASK}.rb"
+
+          if git diff --cached --quiet; then
+            echo "Casks/${CASK}.rb already up to date"
+            exit 0
+          fi
+
+          git commit -m "${CASK}: update cask for ${TAG}"
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done

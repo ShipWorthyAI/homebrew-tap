@@ -1,12 +1,26 @@
 # ShipWorthyAI Homebrew Tap
 
-Homebrew formulas published by ShipWorthyAI.
+Homebrew formulae and casks published by ShipWorthyAI.
 
 ## Install
 
+### mise (Recommended — no Homebrew required)
+
+Install formulae and casks directly via [mise](https://mise.jdx.dev/bootstrap/packages/brew.html):
+
+```sh
+mise bootstrap packages use -g brew:shipworthyai/tap/anchor
+mise bootstrap packages use -g brew-cask:shipworthyai/tap/anchor
+mise bootstrap packages use -g brew:shipworthyai/tap/brewlock
+mise bootstrap packages use -g brew:shipworthyai/tap/insomniac
+```
+
+### Homebrew
+
 ```sh
 brew tap shipworthyai/tap
-brew install anchor
+brew install --formula shipworthyai/tap/anchor
+brew install --cask shipworthyai/tap/anchor
 brew install brewlock
 brew install insomniac
 ```
@@ -14,7 +28,8 @@ brew install insomniac
 You can also install directly:
 
 ```sh
-brew install shipworthyai/tap/anchor
+brew install --formula shipworthyai/tap/anchor
+brew install --cask shipworthyai/tap/anchor
 brew install shipworthyai/tap/brewlock
 brew install shipworthyai/tap/insomniac
 ```
@@ -30,10 +45,12 @@ brew tap shipworthyai/tap
 brew reinstall brewlock
 ```
 
-## Formula Updates
+## Formula & Cask Updates
 
-`anchor` releases dispatch `.github/workflows/update-formula.yml` in this tap
-to update `Formula/anchor.rb` for Apple Silicon macOS binaries.
+`anchor` releases dispatch `.github/workflows/update-formula.yml` and
+`.github/workflows/update-cask.yml` in this tap to update `Formula/anchor.rb`
+(Apple Silicon CLI binary) and `Casks/anchor.rb` (signed macOS Desktop App
+`.dmg`).
 
 `brewlock` releases dispatch `.github/workflows/update-formula.yml` in this
 tap. The workflow updates `Formula/brewlock.rb` from the release assets and

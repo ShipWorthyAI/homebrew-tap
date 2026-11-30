@@ -33,15 +33,17 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   update-formula:
     runs-on: macos-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: Checkout tap repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Set up Git
         run: |
@@ -76,10 +78,10 @@ jobs:
           python3 .github/scripts/update_formula.py "${args[@]}"
 
       - name: Commit and push
+        env:
+          FORMULA: ${{ inputs.formula }}
+          TAG: ${{ inputs.tag }}
         run: |
-          FORMULA="${{ inputs.formula }}"
-          TAG="${{ inputs.tag }}"
-
           git add "Formula/${FORMULA}.rb"
 
           if git diff --cached --quiet; then
@@ -88,4 +90,13 @@ jobs:
           fi
 
           git commit -m "${FORMULA}: update formula for ${TAG}"
-          git push
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            git fetch origin main
+            git rebase origin/main
+          done
