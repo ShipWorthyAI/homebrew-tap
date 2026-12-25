@@ -9,7 +9,7 @@ class Anchor < Formula
   license "MIT"
 
   depends_on arch: :arm64
-  depends_on :macos
+  depends_on macos: :golden_gate
 
   def install
     bin.install "anchor"

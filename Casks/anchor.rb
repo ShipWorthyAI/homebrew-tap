@@ -8,7 +8,7 @@ cask "anchor" do
   homepage "https://github.com/ShipWorthyAI/anchor"
 
   depends_on arch: :arm64
-  depends_on macos: :ventura
+  depends_on macos: :golden_gate
 
   app "Anchor.app"
 
