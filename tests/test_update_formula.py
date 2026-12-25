@@ -213,6 +213,44 @@ class UpdateFormulaTest(unittest.TestCase):
             "https://github.com/ShipWorthyAI/anchor/releases/download/v0.2.0/anchor-darwin-arm64.tar.gz"
         )
 
+    def test_updates_backlog_formula_from_release_assets(self) -> None:
+        original_cwd = os.getcwd()
+        backlog_formula = (ROOT / "Formula" / "backlog.rb").read_text()
+        checksums = ["2" * 64, "3" * 64]
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            formula_dir = root / "Formula"
+            formula_dir.mkdir()
+            formula_path = formula_dir / "backlog.rb"
+            formula_path.write_text(backlog_formula)
+
+            os.chdir(root)
+            try:
+                with mock.patch.object(update_formula, "sha256", side_effect=checksums):
+                    update_formula.main(
+                        [
+                            "--formula",
+                            "backlog",
+                            "--tag",
+                            "v0.2.0",
+                            "--repository",
+                            "ShipWorthyAI/backlog",
+                            "--macos-artifact",
+                            "backlog-darwin-arm64.tar.gz",
+                            "--linux-artifact",
+                            "backlog-linux-x64.tar.gz",
+                        ],
+                    )
+                updated = formula_path.read_text()
+            finally:
+                os.chdir(original_cwd)
+
+        release = "https://github.com/ShipWorthyAI/backlog/releases/download/v0.2.0"
+        self.assertIn(f'  url "{release}/backlog-darwin-arm64.tar.gz"\n  sha256 "{checksums[0]}"', updated)
+        self.assertIn(f'      url "{release}/backlog-linux-x64.tar.gz"\n      sha256 "{checksums[1]}"', updated)
+        self.assertNotIn("  version ", updated)
+        self.assertIn('conflicts_with "backlog-md"', updated)
+
 
 if __name__ == "__main__":
     unittest.main()
