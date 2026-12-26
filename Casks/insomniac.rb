@@ -1,6 +1,6 @@
 cask "insomniac" do
-  version "0.1.1"
-  sha256 "6a956281df3595cab58f080e3b77c606b04b8966fadbc691f81a87ebef762446"
+  version "0.2.0"
+  sha256 "6fde74ae0b94e0231853ec1f0e792869ba68f937645b3005c9b1ac544692e1a4"
 
   url "https://github.com/ShipWorthyAI/insomniac/releases/download/v#{version}/Insomniac-#{version}-darwin-arm64.dmg"
   name "Insomniac"
