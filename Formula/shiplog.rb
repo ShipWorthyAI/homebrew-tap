@@ -24,6 +24,7 @@ class Shiplog < Formula
 
   def install
     bin.install "shiplog"
+    doc.install "THIRD-PARTY-NOTICES.md", "blood-licenses"
   end
 
   test do
