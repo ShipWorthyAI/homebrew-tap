@@ -141,6 +141,28 @@ class UpdateCaskTest(unittest.TestCase):
             "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.2.0/Insomniac-0.2.0-darwin-arm64.dmg"
         )
 
+    def test_refuses_other_repositories(self) -> None:
+        for repository in ("someone/anchor", "ShipWorthyAI-x/anchor", "ShipWorthyAI/../someone/anchor", "x/ShipWorthyAI/anchor"):
+            with (
+                self.subTest(repository),
+                mock.patch.object(update_cask, "sha256") as checksum,
+                mock.patch("sys.stderr"),
+                self.assertRaises(SystemExit),
+            ):
+                update_cask.main(
+                    [
+                        "--cask",
+                        "anchor",
+                        "--tag",
+                        "v0.3.0",
+                        "--repository",
+                        repository,
+                        "--artifact",
+                        "Anchor.dmg",
+                    ],
+                )
+            checksum.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

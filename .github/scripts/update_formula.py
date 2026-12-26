@@ -55,6 +55,13 @@ class FormulaShapeError(RuntimeError):
     pass
 
 
+def own_repository(value: str) -> str:
+    """Whoever can start the workflow must not be able to point users at someone else's files."""
+    if re.fullmatch(r"ShipWorthyAI/[A-Za-z0-9._-]+", value) is None:
+        raise argparse.ArgumentTypeError("only ShipWorthyAI repositories can be used")
+    return value
+
+
 def sha256(url: str) -> str:
     headers = {"User-Agent": USER_AGENT}
     token = os.environ.get("GITHUB_TOKEN")
@@ -74,7 +81,7 @@ def parse_args(argv: list[str]) -> FormulaUpdate:
     parser.add_argument("--formula", required=True)
     parser.add_argument("--tag", required=True)
     parser.add_argument("--version")
-    parser.add_argument("--repository", required=True)
+    parser.add_argument("--repository", required=True, type=own_repository)
     parser.add_argument("--macos-artifact", required=True)
     parser.add_argument("--linux-artifact")
     args = parser.parse_args(argv)

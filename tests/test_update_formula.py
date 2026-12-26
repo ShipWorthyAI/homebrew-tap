@@ -213,16 +213,16 @@ class UpdateFormulaTest(unittest.TestCase):
             "https://github.com/ShipWorthyAI/anchor/releases/download/v0.2.0/anchor-darwin-arm64.tar.gz"
         )
 
-    def test_updates_backlog_formula_from_release_assets(self) -> None:
+    def test_updates_shiplog_formula_from_release_assets(self) -> None:
         original_cwd = os.getcwd()
-        backlog_formula = (ROOT / "Formula" / "backlog.rb").read_text()
+        shiplog_formula = (ROOT / "Formula" / "shiplog.rb").read_text()
         checksums = ["2" * 64, "3" * 64]
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             formula_dir = root / "Formula"
             formula_dir.mkdir()
-            formula_path = formula_dir / "backlog.rb"
-            formula_path.write_text(backlog_formula)
+            formula_path = formula_dir / "shiplog.rb"
+            formula_path.write_text(shiplog_formula)
 
             os.chdir(root)
             try:
@@ -230,26 +230,47 @@ class UpdateFormulaTest(unittest.TestCase):
                     update_formula.main(
                         [
                             "--formula",
-                            "backlog",
+                            "shiplog",
                             "--tag",
                             "v0.2.0",
                             "--repository",
-                            "ShipWorthyAI/backlog",
+                            "ShipWorthyAI/shiplog",
                             "--macos-artifact",
-                            "backlog-darwin-arm64.tar.gz",
+                            "shiplog-darwin-arm64.tar.gz",
                             "--linux-artifact",
-                            "backlog-linux-x64.tar.gz",
+                            "shiplog-linux-x64.tar.gz",
                         ],
                     )
                 updated = formula_path.read_text()
             finally:
                 os.chdir(original_cwd)
 
-        release = "https://github.com/ShipWorthyAI/backlog/releases/download/v0.2.0"
-        self.assertIn(f'  url "{release}/backlog-darwin-arm64.tar.gz"\n  sha256 "{checksums[0]}"', updated)
-        self.assertIn(f'      url "{release}/backlog-linux-x64.tar.gz"\n      sha256 "{checksums[1]}"', updated)
+        release = "https://github.com/ShipWorthyAI/shiplog/releases/download/v0.2.0"
+        self.assertIn(f'  url "{release}/shiplog-darwin-arm64.tar.gz"\n  sha256 "{checksums[0]}"', updated)
+        self.assertIn(f'      url "{release}/shiplog-linux-x64.tar.gz"\n      sha256 "{checksums[1]}"', updated)
         self.assertNotIn("  version ", updated)
-        self.assertIn('conflicts_with "backlog-md"', updated)
+
+    def test_refuses_other_repositories(self) -> None:
+        for repository in ("someone/anchor", "ShipWorthyAI-x/anchor", "ShipWorthyAI/../someone/anchor", "x/ShipWorthyAI/anchor"):
+            with (
+                self.subTest(repository),
+                mock.patch.object(update_formula, "sha256") as checksum,
+                mock.patch("sys.stderr"),
+                self.assertRaises(SystemExit),
+            ):
+                update_formula.main(
+                    [
+                        "--formula",
+                        "anchor",
+                        "--tag",
+                        "v0.3.0",
+                        "--repository",
+                        repository,
+                        "--macos-artifact",
+                        "anchor-darwin-arm64.tar.gz",
+                    ],
+                )
+            checksum.assert_not_called()
 
 
 if __name__ == "__main__":
