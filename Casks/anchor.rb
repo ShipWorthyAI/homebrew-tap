@@ -1,6 +1,6 @@
 cask "anchor" do
-  version "0.2.2"
-  sha256 "1cf05a7d9c26eebc8b190c56dcb7d0b01557252af37b044e4646d74b16ccdab5"
+  version "0.3.0"
+  sha256 "98a18af5f463aa63a949115c6acd426d06de59f263d12e5f7566ecf4b28cc148"
 
   url "https://github.com/ShipWorthyAI/anchor/releases/download/v#{version}/Anchor-#{version}-darwin-arm64.dmg"
   name "Anchor"
@@ -8,7 +8,7 @@ cask "anchor" do
   homepage "https://github.com/ShipWorthyAI/anchor"
 
   depends_on arch: :arm64
-  depends_on macos: :ventura
+  depends_on macos: :golden_gate
 
   app "Anchor.app"
 

@@ -4,12 +4,12 @@
 class Insomniac < Formula
   desc "macOS cursor blink utility to keep the machine awake"
   homepage "https://github.com/ShipWorthyAI/insomniac"
-  url "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.1.1/insomniac-darwin-arm64.tar.gz"
-  sha256 "152627e22ac3341d3fdbd914187e38e7b56a0f054bc11a61076402151167d51e"
+  url "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.2.0/insomniac-darwin-arm64.tar.gz"
+  sha256 "012a7e90c818a0b81f10755413c9a054f9fe9ac770688251426411ff64eda218"
   license "MIT"
 
   depends_on arch: :arm64
-  depends_on :macos
+  depends_on macos: :golden_gate
 
   def install
     bin.install "insomniac"
