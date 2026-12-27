@@ -4,8 +4,8 @@
 class Anchor < Formula
   desc "Window layout manager CLI for macOS"
   homepage "https://github.com/ShipWorthyAI/anchor"
-  url "https://github.com/ShipWorthyAI/anchor/releases/download/v0.3.0/anchor-darwin-arm64.tar.gz"
-  sha256 "8181b4ecc8caa46c1353d631375f7032cbb1e19dbbb36fb1725e5bf05c616ee9"
+  url "https://github.com/ShipWorthyAI/anchor/releases/download/v0.4.0/anchor-darwin-arm64.tar.gz"
+  sha256 "92df4c244ef36686ca9ccdaed64e5f2b6964fe357182047b0bfcdc72944f2c07"
   license "MIT"
 
   depends_on arch: :arm64
