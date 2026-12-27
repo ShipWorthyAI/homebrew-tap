@@ -141,6 +141,46 @@ class UpdateCaskTest(unittest.TestCase):
             "https://github.com/ShipWorthyAI/insomniac/releases/download/v0.2.0/Insomniac-0.2.0-darwin-arm64.dmg"
         )
 
+    def test_updates_transorma_cask_from_release_asset(self) -> None:
+        original_cwd = os.getcwd()
+        transorma_cask = (ROOT / "Casks" / "transorma.rb").read_text()
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            cask_dir = root / "Casks"
+            cask_dir.mkdir()
+            cask_path = cask_dir / "transorma.rb"
+            cask_path.write_text(transorma_cask)
+
+            os.chdir(root)
+            try:
+                with mock.patch.object(update_cask, "sha256", return_value="d" * 64) as checksum:
+                    update_cask.main(
+                        [
+                            "--cask",
+                            "transorma",
+                            "--tag",
+                            "v0.2.0",
+                            "--repository",
+                            "ShipWorthyAI/transorma",
+                            "--artifact",
+                            "Transorma.dmg",
+                        ],
+                    )
+                updated = cask_path.read_text()
+            finally:
+                os.chdir(original_cwd)
+
+        self.assertIn('version "0.2.0"', updated)
+        self.assertIn('sha256 "' + "d" * 64 + '"', updated)
+        self.assertIn(
+            'url "https://github.com/ShipWorthyAI/transorma/releases/download/v#{version}/Transorma.dmg"',
+            updated,
+        )
+        self.assertIn('homepage "https://github.com/ShipWorthyAI/transorma"', updated)
+        checksum.assert_called_once_with(
+            "https://github.com/ShipWorthyAI/transorma/releases/download/v0.2.0/Transorma.dmg"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
