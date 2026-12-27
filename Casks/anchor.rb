@@ -1,6 +1,6 @@
 cask "anchor" do
-  version "0.3.0"
-  sha256 "98a18af5f463aa63a949115c6acd426d06de59f263d12e5f7566ecf4b28cc148"
+  version "0.4.0"
+  sha256 "b51087d0cd8a414bf699dfd68eccaf8da5138b5e830dc70f4fbe6c8e6f311b2c"
 
   url "https://github.com/ShipWorthyAI/anchor/releases/download/v#{version}/Anchor-#{version}-darwin-arm64.dmg"
   name "Anchor"
